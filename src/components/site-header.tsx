@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button"
+"use client"
 import { ModeToggle } from "@/components/ui/mode-toggle"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
