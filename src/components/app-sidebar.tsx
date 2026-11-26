@@ -43,7 +43,7 @@ const data = {
     },
     {
       title: "Categories",
-      url: "/dasboard/categories",
+      url: "/dashboard/categories",
       icon: <ListIcon />,
     },
     {

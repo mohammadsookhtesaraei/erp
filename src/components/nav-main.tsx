@@ -9,6 +9,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { CirclePlusIcon, Monitor } from "lucide-react"
+import Link from "next/link"
 
 export function NavMain({
   items,
@@ -44,12 +45,14 @@ export function NavMain({
         </SidebarMenu>
         <SidebarMenu>
           {items.map((item) => (
-            <SidebarMenuItem key={item.title}>
+          <Link href={item.url} key={item.title}>
+            <SidebarMenuItem>
               <SidebarMenuButton tooltip={item.title}>
                 {item.icon}
                 <span>{item.title}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+          </Link>
           ))}
         </SidebarMenu>
       </SidebarGroupContent>
