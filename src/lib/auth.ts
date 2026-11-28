@@ -39,7 +39,7 @@ export const authOptions: NextAuthOptions = {
       // Authenticate user with Strapi
       async authorize(credentials) {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_STRAPI_URL}/api/local`,
+          `${process.env.NEXT_PUBLIC_STRAPI_URL}/api/auth/local`,
           {
             method: "POST",
             body: JSON.stringify({
@@ -57,6 +57,9 @@ export const authOptions: NextAuthOptions = {
         if (!res.ok || !data.jwt) {
           throw new Error(data.error?.message || "Login failed");
         }
+
+        console.log("Strapi status:", res.status);
+console.log("Strapi response:", data);
 
         return {
           id: String(data.user.id),

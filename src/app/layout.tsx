@@ -4,9 +4,10 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import "./globals.css";
 
-import SessionProviderWrapper from "@/providers/session-provider ";
+import SessionProviderWrapper from "@/providers/session-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,7 +43,10 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <TooltipProvider>{children}</TooltipProvider>
+            <TooltipProvider>
+              {children}
+                  <Toaster />
+              </TooltipProvider>
           </ThemeProvider>
         </SessionProviderWrapper>
       </body>
