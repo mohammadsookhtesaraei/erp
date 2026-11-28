@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { ThemeProvider } from "@/providers/theme-provider";
 
+import { Geist, Geist_Mono } from "next/font/google";
+
+import "./globals.css";
+
+import SessionProviderWrapper from "@/providers/session-provider ";
+import { ThemeProvider } from "@/providers/theme-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,17 +29,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} antialiased`} >
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+    >
       <body>
-        <ThemeProvider
-          attribute="class"
+        <SessionProviderWrapper>
+          <ThemeProvider
+            attribute="class"
             defaultTheme="system"
             enableSystem
             disableTransitionOnChange
-        >
-
-        <TooltipProvider>{children}</TooltipProvider>
-        </ThemeProvider>
+          >
+            <TooltipProvider>{children}</TooltipProvider>
+          </ThemeProvider>
+        </SessionProviderWrapper>
       </body>
     </html>
   );
