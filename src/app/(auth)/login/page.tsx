@@ -1,10 +1,33 @@
 "use client"
 
-import { LoginForm } from "@/components/login-form"
-import { CommandIcon} from "lucide-react"
+import { useRouter } from "next/navigation"
+import { useSession } from "next-auth/react"
 
+
+import { LoginForm } from "@/components/login-form"
+
+
+import { CommandIcon} from "lucide-react"
+import { LoaderCircle } from "lucide-react";
+import { useEffect } from "react"
 
 export default function LoginPage() {
+  const {data:session,status}=useSession();
+  const router=useRouter();
+
+useEffect(()=>{
+    if(status === "authenticated"){
+    router.replace("/dashboard");
+  }
+
+},[status,router])
+  if(status === "loading" || status === "unauthenticated") {
+   return (
+    <div className="flex min-h-svh items-center justify-center">
+      <LoaderCircle className="animate-spin" size={24} />
+    </div>
+  );
+  }
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
