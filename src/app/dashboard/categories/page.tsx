@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 
 import { useGetCategories } from "./_api/get-categories";
+import { useDeleteCategory } from "./_api/delete-category";
 import { DataTable } from "./_components/data-table";
 import { getColumns } from "./_components/columns";
 
@@ -29,6 +30,12 @@ import type {
   Category,
   CategoryFilters,
 } from "./_types/categories.types";
+
+import {
+  Sheet,
+} from "@/components/ui/sheet";
+
+import { New } from "./_components/new";
 
 const Categories = () => {
   const [page, setPage] = useState(1);
@@ -51,6 +58,8 @@ const Categories = () => {
     refetch,
   } = useGetCategories(page, pageSize, filters);
 
+  const deleteCategory = useDeleteCategory();
+
   const handleFilterChange = (
     key: keyof CategoryFilters,
     value: string,
@@ -68,10 +77,17 @@ const Categories = () => {
     setSheetOpen(true);
   };
 
-  const handleDelete = (item: Category) => {
-    // اتصال به Mutation حذف را در مرحله CRUD اضافه می‌کنیم.
-    console.log("Delete category:", item);
-  };
+const handleDelete = (item: Category) => {
+  if (!item.documentId) return;
+
+  const confirmed = window.confirm(
+    `Are you sure you want to delete "${item.name}"?`
+  );
+
+  if (!confirmed) return;
+
+  deleteCategory.mutate(item.documentId);
+};
 
   const columns = getColumns({
     filters,
@@ -143,7 +159,7 @@ const Categories = () => {
                       setPage(1);
                     }}
                   >
-                    <SelectTrigger className="w-[100px]">
+                    <SelectTrigger className="w-25">
                       <SelectValue />
                     </SelectTrigger>
 
@@ -163,7 +179,7 @@ const Categories = () => {
                     Previous
                   </Button>
 
-                  <span className="min-w-[90px] text-center text-sm">
+                  <span className="min-w-22.5 text-center text-sm">
                     Page {page} of {Math.max(totalPages, 1)}
                   </span>
 
@@ -182,10 +198,28 @@ const Categories = () => {
         </CardContent>
       </Card>
 
-      {/*
-        Sheet مربوط به فرم ایجاد و ویرایش را بعد از مشخص‌شدن
-        ساختار کامپوننت New و APIهای create/update متصل می‌کنیم.
-      */}
+    <Sheet
+  open={sheetOpen}
+  onOpenChange={(open) => {
+    setSheetOpen(open);
+
+    if (!open) {
+      setSelectedItem(null);
+    }
+  }}
+>
+  {sheetOpen && (
+    <New
+      item={selectedItem}
+      isOpen={sheetOpen}
+      onSuccess={() => {
+        setSheetOpen(false);
+        setSelectedItem(null);
+        refetch();
+      }}
+    />
+  )}
+</Sheet>
     </div>
   );
 };
