@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { handleApiError } from "@/core/utils/handleApiError";
 
 // ساخت یک نمونه Axios با آدرس اصلی Strapi
-const axiosInstance = axios.create({
+export const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_STRAPI_URL,
 });
 

@@ -20,8 +20,10 @@ useEffect(()=>{
     router.replace("/dashboard");
   }
 
-},[status,router])
-  if(status === "loading" || status === "unauthenticated") {
+},[status,router]);
+
+
+  if(status === "loading") {
    return (
     <div className="flex min-h-svh items-center justify-center">
       <LoaderCircle className="animate-spin" size={24} />
