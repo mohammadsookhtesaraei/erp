@@ -1,21 +1,18 @@
 "use client";
 
-// react
 import { useState } from "react";
 
-// third lib
-import { toast } from "sonner";
-// types
-
-// ui components
 import {
   Card,
-  CardTitle,
-  CardHeader,
-  CardDescription,
-  CardContent,
   CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
+
+import { Button } from "@/components/ui/button";
+
 import {
   Select,
   SelectContent,
@@ -23,47 +20,174 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Sheet } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { BuilderQueryType, CategoriesApiResponse, CategoryFilters } from "./_types/categories.types";
-import { useQuery } from "@tanstack/react-query";
-import axiosInstance from "@/core/httpService";
+
 import { useGetCategories } from "./_api/get-categories";
+import { DataTable } from "./_components/data-table";
+import { getColumns } from "./_components/columns";
+
+import type {
+  Category,
+  CategoryFilters,
+} from "./_types/categories.types";
 
 const Categories = () => {
-  const [page, setPage] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(10);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
   const [filters, setFilters] = useState<CategoryFilters>({
     name: "",
     description: "",
   });
+
+  const [selectedItem, setSelectedItem] =
+    useState<Category | null>(null);
+
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [selectedItem, setSelectedItem] = useState(null);
 
-const {data}=useGetCategories(page,pageSize,filters);
-console.log(data);
- 
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetCategories(page, pageSize, filters);
 
+  const handleFilterChange = (
+    key: keyof CategoryFilters,
+    value: string,
+  ) => {
+    setFilters((previous) => ({
+      ...previous,
+      [key]: value,
+    }));
 
+    setPage(1);
+  };
+
+  const handleEdit = (item: Category) => {
+    setSelectedItem(item);
+    setSheetOpen(true);
+  };
+
+  const handleDelete = (item: Category) => {
+    // اتصال به Mutation حذف را در مرحله CRUD اضافه می‌کنیم.
+    console.log("Delete category:", item);
+  };
+
+  const columns = getColumns({
+    filters,
+    handleFilterChange,
+    onEdit: handleEdit,
+    onDelete: handleDelete,
+  });
+
+  const totalPages = data?.meta.pageCount ?? 1;
 
   return (
-    <div className="py-4 md:py-6 px-4 md:px-6">
+    <div className="px-4 py-4 md:px-6 md:py-6">
       <Card className="@container/card">
-        {/* cardHeader */}
         <CardHeader>
           <CardTitle>Categories</CardTitle>
+
           <CardDescription>
-            <span>List of categories</span>
+            List of categories
           </CardDescription>
+
           <CardAction>
-            <Button>Add a new record</Button>
+            <Button
+              type="button"
+              onClick={() => {
+                setSelectedItem(null);
+                setSheetOpen(true);
+              }}
+            >
+              Add a new record
+            </Button>
           </CardAction>
         </CardHeader>
 
-        {/* cardContent */}
-        <CardContent></CardContent>
+        <CardContent>
+          {isLoading ? (
+            <p className="py-8 text-center text-muted-foreground">
+              Loading...
+            </p>
+          ) : isError ? (
+            <div className="flex flex-col items-center gap-3 py-8">
+              <p className="text-destructive">
+                Failed to load categories.
+              </p>
+
+              <Button
+                variant="outline"
+                onClick={() => refetch()}
+              >
+                Try again
+              </Button>
+            </div>
+          ) : (
+            <>
+              <DataTable
+                columns={columns}
+                data={data?.items ?? []}
+              />
+
+              <div className="mt-4 flex flex-col items-center justify-between gap-4 sm:flex-row">
+                <div className="text-sm text-muted-foreground">
+                  Total: {data?.meta.total ?? 0}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={String(pageSize)}
+                    onValueChange={(value) => {
+                      setPageSize(Number(value));
+                      setPage(1);
+                    }}
+                  >
+                    <SelectTrigger className="w-[100px]">
+                      <SelectValue />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="10">10</SelectItem>
+                      <SelectItem value="20">20</SelectItem>
+                      <SelectItem value="50">50</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page <= 1}
+                    onClick={() => setPage((current) => current - 1)}
+                  >
+                    Previous
+                  </Button>
+
+                  <span className="min-w-[90px] text-center text-sm">
+                    Page {page} of {Math.max(totalPages, 1)}
+                  </span>
+
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((current) => current + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            </>
+          )}
+        </CardContent>
       </Card>
+
+      {/*
+        Sheet مربوط به فرم ایجاد و ویرایش را بعد از مشخص‌شدن
+        ساختار کامپوننت New و APIهای create/update متصل می‌کنیم.
+      */}
     </div>
   );
 };
+
 export default Categories;

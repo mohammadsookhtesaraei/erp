@@ -58,8 +58,7 @@ export const authOptions: NextAuthOptions = {
           throw new Error(data.error?.message || "Login failed");
         }
 
-        console.log("Strapi status:", res.status);
-console.log("Strapi response:", data);
+
 
         return {
           id: String(data.user.id),
@@ -93,7 +92,7 @@ console.log("Strapi response:", data);
       session.user.lastName = token.lastName;
       
         // Strapi JWT is not exposed to the client
-    //   session.jwt = token.jwt;
+      session.jwt = token.jwt;
 
       return session;
     },

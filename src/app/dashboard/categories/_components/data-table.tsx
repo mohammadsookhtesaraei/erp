@@ -1,74 +1,73 @@
-"use client"
+"use client";
 
-import { useTable, type ColumnDef, type RowData } from "@tanstack/react-table"
+import { useAppTable } from "./data-table-features";
+import type { getColumns } from "./columns";
+import type { Category } from "../_types/categories.types";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+type DataTableProps = {
+  columns: ReturnType<typeof getColumns>;
+  data: Category[];
+};
 
-import { features, type DataTableFeatures } from "./data-table-features"
-
-interface DataTableProps<TData extends RowData> {
-  columns: ColumnDef<DataTableFeatures, TData>[]
-  data: TData[]
-}
-
-export function DataTable<TData extends RowData>({
+export function DataTable({
   columns,
   data,
-}: DataTableProps<TData>) {
-  const table = useTable({
-    features,
-    data,
+}: DataTableProps) {
+  const table = useAppTable({
+    key: "categories-table",
     columns,
-  })
+    data,
+  });
 
   return (
-    <div className="overflow-hidden rounded-md border">
-      <Table>
-        <TableHeader>
+    <div className="w-full overflow-x-auto">
+      <table className="w-full caption-bottom text-sm">
+        <thead className="[&_tr]:border-b">
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                return (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : (
-                      <table.FlexRender header={header} />
-                    )}
-                  </TableHead>
-                )
-              })}
-            </TableRow>
+            <tr key={headerGroup.id}>
+              {headerGroup.headers.map((header) => (
+                <th
+                  key={header.id}
+                  className="h-12 px-4 text-left align-middle font-medium text-muted-foreground"
+                >
+                  {header.isPlaceholder ? null : (
+                    <table.FlexRender header={header} />
+                  )}
+                </th>
+              ))}
+            </tr>
           ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows?.length ? (
+        </thead>
+
+        <tbody className="[&_tr:last-child]:border-0">
+          {table.getRowModel().rows.length > 0 ? (
             table.getRowModel().rows.map((row) => (
-              <TableRow
+              <tr
                 key={row.id}
-                data-state={row.getIsSelected() && "selected"}
+                className="border-b transition-colors hover:bg-muted/50"
               >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
+                {row.getAllCells().map((cell) => (
+                  <td
+                    key={cell.id}
+                    className="p-4 align-middle"
+                  >
                     <table.FlexRender cell={cell} />
-                  </TableCell>
+                  </td>
                 ))}
-              </TableRow>
+              </tr>
             ))
           ) : (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
-                No results.
-              </TableCell>
-            </TableRow>
+            <tr>
+              <td
+                colSpan={columns.length}
+                className="h-24 text-center text-muted-foreground"
+              >
+                No results found.
+              </td>
+            </tr>
           )}
-        </TableBody>
-      </Table>
+        </tbody>
+      </table>
     </div>
-  )
+  );
 }

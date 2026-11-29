@@ -17,7 +17,7 @@ export function QueryProvider({
             staleTime: 60 * 1000,/* one minutes is fresh default is zero */
             refetchOnWindowFocus: false,
              gcTime:1000 * 60 * 60 * 60,/* 24 ours in cache  default is 5 minutes*/
-             retry: 1 /* default is 3 but is to much for 403 and 404 */,
+             retry: false /* default is 3 but is to much for 403 and 404 */,
           },
         },
       })

@@ -1,60 +1,70 @@
-import axiosInstance from "@/core/httpService";
-
 import { useQuery } from "@tanstack/react-query";
 
+import axiosInstance from "@/core/httpService";
 
-import { CategoriesApiResponse, CategoryFilters } from "../_types/categories.types";
+import type {
+  CategoriesApiResponse,
+  CategoriesResult,
+  CategoryFilters,
+} from "../_types/categories.types";
 
+const buildQuery = (
+  page: number,
+  pageSize: number,
+  filters: CategoryFilters,
+) => {
+  const params = new URLSearchParams();
 
+  params.set("pagination[page]", String(page));
+  params.set("pagination[pageSize]", String(pageSize));
 
-// create querystring with pagination and filters
-const buildQuery = (page: number, pageSize: number, filters: CategoryFilters) => {
-    const query = new URLSearchParams()
-    query.set("pagination[page]", String(page));
-    query.set("pagination[pageSize]", String(pageSize));
+  if (filters.name.trim()) {
+    params.set("filters[name][$containsi]", filters.name.trim());
+  }
 
+  if (filters.description.trim()) {
+    params.set(
+      "filters[description][$containsi]",
+      filters.description.trim(),
+    );
+  }
 
-    if (filters.name) {
-        query.set("filters[name][$containsi]", filters.name);
-    }
-
-    if (filters.description) {
-        query.set("filters[description][$containsi]", filters.description);
-    }
-
-    return query.toString();
+  return params.toString();
 };
 
-// select category 
-
-// اینو بیرون مینویسم چون با هر بار رندر ممکنه از اول ساخته بشه
-const selectCategories = (res: CategoriesApiResponse) => ({
-    items: res.data.map((item) => ({
-        id: item.id,
-        name: item.name,
-        description: item.description,
-        documentId: item.documentId,
+const selectCategories = (
+  response: CategoriesApiResponse,
+): CategoriesResult => {
+  return {
+    items: response.data.map((item) => ({
+      id: item.id,
+      documentId: item.documentId,
+      name: item.name,
+      description: item.description,
     })),
-    meta: res.meta.pagination,
-});
+    meta: response.meta.pagination,
+  };
+};
 
-// hook
-export const useGetCategories = (page: number, pageSize: number, filters: CategoryFilters) => {
+export const useGetCategories = (
+  page: number,
+  pageSize: number,
+  filters: CategoryFilters,
+) => {
+  return useQuery({
+    queryKey: ["categories", page, pageSize, filters],
 
-    const {data, isLoading, isError, refetch  } = useQuery({
-        queryKey: ["categories", page, pageSize, filters],
-        queryFn: async () => {
-            const response = await axiosInstance.get<CategoriesApiResponse>(
-                `/api/categories?${buildQuery(page, pageSize, filters)}`
-            );
-            return response.data;
-        },
-        select: selectCategories
-    });
+    queryFn: async () => {
+      const query = buildQuery(page, pageSize, filters);
 
+      const response = await axiosInstance.get<CategoriesApiResponse>(
+        `/api/categories?${query}`,
+      );
 
+      return response.data;
+    },
 
-    return {data, isLoading, isError, refetch }
-
-
-}
+    select: selectCategories,
+    placeholderData: (previousData) => previousData,
+  });
+};
