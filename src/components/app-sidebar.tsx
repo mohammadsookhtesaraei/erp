@@ -29,12 +29,10 @@ import {
   Package,
 } from "lucide-react";
 
+import { useSession } from "next-auth/react";
+
 const data = {
-  user: {
-    name: "admin",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
+
   navMain: [
     {
       title: "Dashboard",
@@ -132,6 +130,9 @@ const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const {data:session}=useSession();
+
+  console.log(session);
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -157,7 +158,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        {session && session?.user &&  <NavUser user={session.user} />}
+      
       </SidebarFooter>
     </Sidebar>
   );
